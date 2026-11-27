@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSS Cleaner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%231f77b4%22/%3E%3C/svg%3E">
+<meta name="description" content="Unsupervised cleaning of contaminated side-scan sonar images: watch the pixels travel through every space the method uses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css?v=5">
+<script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/dist/d3-delaunay.min.js" defer></script>
+<script src="static/app.js?v=5" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="mark"><canvas id="wordmark" aria-label="SSS cleaner"></canvas></div>
+  <nav class="bar">
+    <a class="brand" href="#">SSS Cleaner</a>
+    <div class="tabs">
+      <a href="#cleaning" class="on">Cleaning</a>
+      <a href="#synthesis">Synthesis</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/JungtaeKim02/SSS_cleaner">Code</a>
+      <a href="#cite">Cite</a>
+    </div>
+    <span class="org">ML 2026 Fall · term project</span>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>SSS Cleaner: unsupervised cleaning of side-scan sonar images</h1>
+    <p class="lede">Shared side-scan sonar images are often screenshots, with captions, arrows, UI bars, scale bars and
+      inset photos burnt into the pixels. SSS Cleaner finds them <b>without a single contamination label</b>: it learns
+      what clean sonar looks like and flags every pixel that does not fit. Below, watch the pixels of a real image
+      travel through each space the method uses.</p>
+    <p class="links"><a href="#cleaning">Try it on an image</a></p>
+    <p class="refs">[<a href="#">Paper</a>] · [<a href="https://github.com/JungtaeKim02/SSS_cleaner">Code</a>] · [<a href="#cite">Cite</a>]</p>
+    <p class="authors">Authors to be announced</p>
+  </section>
+
+  <section id="cleaning" class="wide">
+    <div class="picker" id="d-pick" role="listbox" aria-label="showcase images"></div>
+    <div class="card fig">
+      <div class="cols">
+        <div class="col">
+          <h4 class="ttl" id="d-t0">Image</h4>
+          <canvas id="d-img" class="cv"></canvas>
+          <p class="cap" id="d-c0"></p>
+        </div>
+        <div class="col">
+          <h4 class="ttl blue" id="d-t1">Pixel space</h4>
+          <canvas id="d-space" class="cv"></canvas>
+          <p class="cap" id="d-c1"></p>
+        </div>
+        <div class="col">
+          <h4 class="ttl" id="d-t2"></h4>
+          <canvas id="d-chart" class="cv"></canvas>
+          <p class="cap" id="d-c2"></p>
+        </div>
+      </div>
+      <div class="player" id="d-player"></div>
+    </div>
+    <p class="figcap" id="d-text"></p>
+    <div class="details" id="d-details"></div>
+  </section>
+
+  <article class="prose">
+    <h2>Sonar is one channel painted with a palette</h2>
+    <p>A side-scan sonar measures one number per pixel, the strength of the returned echo. Viewer software paints that
+      number with a palette, so the clean pixels of an image lie on <b>one smooth curve from black to white in RGB
+      space</b>. We keep a library of 26 such curves learned from 320 clean images and pick the one that explains an image
+      best. Captions, arrows and UI elements are drawn with other colours, or with palette colours the image does not
+      normally use, and leave the curve's tube.</p>
+    <h2>A density of clean sonar, not a classifier of contamination</h2>
+    <p>Contamination comes in endless forms and nobody labels it, so we never learn it. Every pixel is described by its
+      position and distance to the curve and by texture (speckle, flat fills, straight strokes, long UI lines). A Gaussian
+      mixture fitted on clean sonar only clusters the normal pixels; a pixel that no cluster explains gets a high novelty
+      score. The threshold is set so that 15 % of the pixels of clean images would be flagged: we accept repainting some
+      sonar rather than missing contamination.</p>
+  </article>
+
+  <section id="synthesis" class="wide">
+    <h2 class="center">From a cleaned crop to a target-domain training image</h2>
+    <p class="sub center">Pick a ship chip: its pixels move into a seabed feature space, where a Gaussian mixture learned from
+      the chip's own surroundings separates ship and shadow from seabed.</p>
+    <div class="picker" id="s-pick" role="listbox" aria-label="ship chips"></div>
+    <div class="card fig">
+      <div class="cols">
+        <div class="col">
+          <h4 class="ttl" id="s-t0">Chip</h4>
+          <canvas id="s-img" class="cv"></canvas>
+          <p class="cap" id="s-c0"></p>
+        </div>
+        <div class="col">
+          <h4 class="ttl blue" id="s-t1">Seabed feature space</h4>
+          <canvas id="s-space" class="cv"></canvas>
+          <p class="cap" id="s-c1"></p>
+        </div>
+        <div class="col">
+          <h4 class="ttl" id="s-t2">Pixels</h4>
+          <canvas id="s-chart" class="cv"></canvas>
+          <p class="cap" id="s-c2"></p>
+        </div>
+      </div>
+      <div class="player" id="s-player"></div>
+    </div>
+    <p class="figcap" id="s-text"></p>
+
+    <h3 class="center">Paste it into AI4Shipwrecks backgrounds <span class="hint">(select several)</span></h3>
+    <div class="picker multi" id="bg-pick" aria-label="backgrounds"></div>
+    <div class="tabs-line" id="pair-tabs" role="tablist"></div>
+    <p class="figcap" id="pair-text"></p>
+    <div class="pairs" id="pairs"></div>
+  </section>
+
+  <section id="results" class="prose">
+    <h2>Does it help a detector?</h2>
+    <p>YOLO trained only on composites and tested on real AI4Shipwrecks wrecks it never saw (812 tiles, single seed,
+      prototype numbers; experiments are still running).</p>
+    <div class="card bars" id="bars"></div>
+  </section>
+
+  <section id="cite" class="prose">
+    <h2>Cite</h2>
+    <pre><code>@misc{ssscleaner2026,
+  title  = {SSS Cleaner: Unsupervised Cleaning of Side-Scan Sonar Images},
+  author = {TBD},
+  year   = {2026},
+  note   = {ML 2026 Fall term project}
+}</code></pre>
+  </section>
+</main>
+<footer>
+  <p>Showcase images come from public SSS datasets (SeabedObjects-KLSG, SCTD, sssimages, AI4Shipwrecks and others); all
+    rights remain with their authors. Prototype page.</p>
+</footer>
+</body>
+</html>

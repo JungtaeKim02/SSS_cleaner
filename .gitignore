@@ -1,0 +1,4 @@
+tools/.cache_sources.pkl
+tools/build.log
+__pycache__/
+.claude/
